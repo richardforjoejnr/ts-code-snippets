@@ -1,0 +1,10 @@
+services:
+  mailpit:
+    image: axllent/mailpit:v1.35
+    ports:
+      - "127.0.0.1:${MAILPIT_HOST_PORT:-18025}:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 2s
+      timeout: 3s
+      retries: 30

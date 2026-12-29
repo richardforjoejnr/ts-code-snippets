@@ -1,0 +1,7 @@
+# One file per service. Adding a service is one line here and one entry in services.json.
+include:
+  - services/postgres.yml
+  - services/mailpit.yml
+  - services/backend.yml
+  - services/api.yml
+  - services/web.yml

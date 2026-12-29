@@ -1,0 +1,14 @@
+# Swaps nginx for the Vite dev server on the same port, so nothing else notices.
+# WEB_DEV_SRC points at another checkout, such as a git worktree.
+services:
+  web:
+    image: node:26-alpine
+    working_dir: /app
+    # exec makes Vite receive the stop signal instead of the shell.
+    command: ["sh", "-c", "npm ci --no-audit --no-fund && exec npx vite --host 0.0.0.0 --port 80 --strictPort"]
+    volumes:
+      - ${WEB_DEV_SRC:-../services/web}:/app
+      - web-node-modules:/app/node_modules
+
+volumes:
+  web-node-modules:

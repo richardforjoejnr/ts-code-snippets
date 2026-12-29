@@ -1,0 +1,16 @@
+services:
+  web:
+    image: sandbox-example/web:${WEB_VERSION:?use the sandbox CLI, it supplies the version pins}
+    environment:
+      # Read by the browser, so this is the host address and not http://api:3000.
+      API_URL: http://localhost:${API_HOST_PORT:-13000}
+    ports:
+      - "127.0.0.1:${WEB_HOST_PORT:-18080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/config.js"]
+      interval: 2s
+      timeout: 3s
+      retries: 90

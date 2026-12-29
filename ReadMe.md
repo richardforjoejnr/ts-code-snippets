@@ -14,6 +14,8 @@ Completed snippets:
 
 how-to-setup-dynamic-api-using-express
 
+[sandbox](src/sandbox/README.md) - run a whole product locally (React, API, backend, Postgres) with one CLI
+
 Pending snippets:
 
 how-to-setup-dynamic-api-using-apimocker

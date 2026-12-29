@@ -1,0 +1,15 @@
+# API_DEV_SRC points at another checkout, such as a git worktree.
+services:
+  api:
+    image: node:26-alpine
+    working_dir: /app
+    # exec makes nodemon receive the stop signal instead of the shell. Polling: see backend.yml.
+    command: ["sh", "-c", "npm ci --no-audit --no-fund && exec node_modules/.bin/nodemon --legacy-watch --watch src --ext mts src/server.mts"]
+    environment:
+      VERSION: dev
+    volumes:
+      - ${API_DEV_SRC:-../services/api}:/app
+      - api-node-modules:/app/node_modules
+
+volumes:
+  api-node-modules:

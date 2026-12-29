@@ -1,0 +1,38 @@
+x-backend: &backend
+  image: sandbox-example/backend:${BACKEND_VERSION:?use the sandbox CLI, it supplies the version pins}
+
+x-database-env: &database-env
+  PGHOST: postgres
+  PGUSER: sandbox
+  PGPASSWORD: sandbox
+  PGDATABASE: app
+
+services:
+  # Runs once and exits, like a Kubernetes migration Job.
+  # A bad migration is one failed container, not a backend in a crash loop.
+  backend-migrate:
+    <<: *backend
+    command: ["node", "src/migrate.mts"]
+    environment:
+      <<: *database-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  backend:
+    <<: *backend
+    environment:
+      <<: *database-env
+      MAIL_API_URL: http://mailpit:8025
+    ports:
+      - "127.0.0.1:${BACKEND_HOST_PORT:-13001}:3000"
+    depends_on:
+      backend-migrate:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 2s
+      timeout: 3s
+      retries: 60

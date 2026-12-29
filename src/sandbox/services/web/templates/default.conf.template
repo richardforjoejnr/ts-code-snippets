@@ -1,0 +1,10 @@
+server {
+  listen 80;
+  root /usr/share/nginx/html;
+
+  location = /config.js {
+    default_type application/javascript;
+    add_header Cache-Control no-store;
+    return 200 'window.APP_CONFIG = { apiUrl: "${API_URL}" };';
+  }
+}

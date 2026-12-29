@@ -1,0 +1,62 @@
+name: Sandbox
+run-name: ${{ github.actor }} sandbox 🚀
+on:
+  push:
+    branches: [ master ]
+    paths:
+      - 'src/sandbox/**'
+      - '.github/workflows/sandbox-github-actions.yml'
+  pull_request: # Every pull request, whatever it changes or targets
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: src/sandbox
+
+jobs:
+  unit_tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - name: Install dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Run unit tests
+        run: npm test
+
+  # Runs beside the unit tests. The CLI and the smoke test have no dependencies to install.
+  start_and_ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - name: Build and start, wait until healthy
+        run: npm run sandbox -- start
+      - name: Ping each service
+        run: |
+          ping() { echo "ping $1: $2"; curl --fail --silent --show-error --max-time 10 --output /dev/null "$2"; }
+          ping web http://localhost:18080/
+          ping api http://localhost:13000/health
+          ping backend http://localhost:13001/health
+          ping mailpit http://localhost:18025/readyz
+      - name: Load the sample data
+        run: npm run sandbox -- seed
+      - name: Run smoke test
+        run: npm run test:e2e
+      - name: Show status and logs
+        if: failure()
+        run: |
+          npm run sandbox -- status || true
+          npm run sandbox -- logs

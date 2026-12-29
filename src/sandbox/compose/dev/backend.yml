@@ -1,0 +1,24 @@
+# Layered on top with -f by `start --dev backend`. Paths resolve from compose/.
+# BACKEND_DEV_SRC points at another checkout, such as a git worktree.
+services:
+  backend-migrate:
+    image: node:26-alpine
+    working_dir: /app
+    # The one-shot owns the install, so the backend never starts with stale dependencies.
+    command: ["sh", "-c", "npm ci --no-audit --no-fund && node src/migrate.mts"]
+    volumes: &dev-volumes
+      - ${BACKEND_DEV_SRC:-../services/backend}:/app
+      # Keeps Linux modules out of the checkout, and macOS modules out of the container.
+      - backend-node-modules:/app/node_modules
+
+  backend:
+    image: node:26-alpine
+    working_dir: /app
+    # Polls, because node --watch misses edits made through Docker Desktop file sharing.
+    command: ["node_modules/.bin/nodemon", "--legacy-watch", "--watch", "src", "--ext", "mts", "src/server.mts"]
+    environment:
+      VERSION: dev
+    volumes: *dev-volumes
+
+volumes:
+  backend-node-modules:

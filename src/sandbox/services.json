@@ -1,0 +1,43 @@
+{
+  "project": "sandbox",
+  "portWindow": { "from": 20000, "to": 32000, "size": 20 },
+  "services": [
+    {
+      "name": "postgres",
+      "description": "Shared database",
+      "ports": [{ "env": "POSTGRES_HOST_PORT", "default": 15432 }]
+    },
+    {
+      "name": "mailpit",
+      "description": "Fake mail provider, stands in for a third party",
+      "ports": [{ "env": "MAILPIT_HOST_PORT", "default": 18025 }]
+    },
+    {
+      "name": "backend",
+      "description": "Internal service: owns the database and sends mail",
+      "image": "sandbox-example/backend",
+      "versionEnv": "BACKEND_VERSION",
+      "source": { "repo": "../..", "path": "src/sandbox/services/backend" },
+      "devOverlay": "compose/dev/backend.yml",
+      "ports": [{ "env": "BACKEND_HOST_PORT", "default": 13001 }]
+    },
+    {
+      "name": "api",
+      "description": "Public HTTP layer: validates requests and calls the backend",
+      "image": "sandbox-example/api",
+      "versionEnv": "API_VERSION",
+      "source": { "repo": "../..", "path": "src/sandbox/services/api" },
+      "devOverlay": "compose/dev/api.yml",
+      "ports": [{ "env": "API_HOST_PORT", "default": 13000 }]
+    },
+    {
+      "name": "web",
+      "description": "React frontend",
+      "image": "sandbox-example/web",
+      "versionEnv": "WEB_VERSION",
+      "source": { "repo": "../..", "path": "src/sandbox/services/web" },
+      "devOverlay": "compose/dev/web.yml",
+      "ports": [{ "env": "WEB_HOST_PORT", "default": 18080 }]
+    }
+  ]
+}

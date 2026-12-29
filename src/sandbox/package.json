@@ -1,0 +1,20 @@
+{
+  "name": "sandbox-example",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A generic local sandbox: a multi-service stack driven by one small CLI",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "sandbox": "node cli/main.mts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test 'tests/*.test.mts'",
+    "test:e2e": "node --test tests/smoke.e2e.mts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
